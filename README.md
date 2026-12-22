@@ -101,3 +101,7 @@ A match is an estimate of visual similarity, not proof of which font was used, a
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Pyodide, ONNX Runtime and the Python packages keep their own licences.
+
+## Where to get a matched font
+
+A match links to the family's page on Google Fonts. Index entries marked `"source": "adobe"` link to Adobe Fonts (`fonts.adobe.com/fonts/<slug>`) once an index that includes Adobe styles is bundled. The links are plain links, with no tracking.

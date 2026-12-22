@@ -10,7 +10,7 @@ import { queryWindows } from "./prep.js";
 
 export { queryWindows };
 
-export interface Style { style_name: string; family_name: string; foundry: string; slug: string }
+export interface Style { style_name: string; family_name: string; foundry: string; slug: string; source?: string }
 export interface FontIndex { input_h: number; input_w: number; dim: number; num_styles: number; styles: Style[] }
 export interface FontHit extends Style { score: number }
 

@@ -85,6 +85,14 @@ export function renderHits(list: HTMLElement, hits: FontHit[], google: ReadonlyS
       link.textContent = "Google Fonts";
       item.append(link);
     }
+    if (hit.source === "adobe" && hit.slug) {
+      const link = document.createElement("a");
+      link.href = `https://fonts.adobe.com/fonts/${encodeURIComponent(hit.slug)}`;
+      link.target = "_blank";
+      link.rel = "noreferrer noopener";
+      link.textContent = "Adobe Fonts";
+      item.append(link);
+    }
     list.append(item);
   }
 }
