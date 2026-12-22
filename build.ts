@@ -19,7 +19,7 @@ async function main() {
 
   await build({ ...common, format: "esm", entryPoints: { background: "src/background.ts", sidepanel: "src/sidepanel.ts", "engine-worker": "src/engine/worker.ts" }, outdir: DIST });
   // Injected into pages, so a plain script rather than a module.
-  await build({ ...common, format: "iife", entryPoints: { select: "src/select.ts" }, outdir: DIST });
+  await build({ ...common, format: "iife", entryPoints: { select: "src/select.ts", element: "src/page/element.ts" }, outdir: DIST });
 
   await fs.copyFile(path.join(ROOT, "manifest.json"), path.join(DIST, "manifest.json"));
   await fs.cp(path.join(ROOT, "public"), DIST, { recursive: true });

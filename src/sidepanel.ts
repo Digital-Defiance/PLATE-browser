@@ -1,6 +1,7 @@
 import { loadIdentifier, type FontHit, type Identifier } from "./fontid/identify.js";
 import type { EngineIn, EngineOut, EngineResult, Preset } from "./engine/protocol.js";
-import { PENDING_KEY, type Pending } from "./shared.js";
+import { PENDING_KEY, type ElementSvgMessage, type Pending } from "./shared.js";
+import { countPictures, findPictures, parseSvg, pictureBlob, replacePicture, serialize } from "./svg-pictures.js";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const els = {
@@ -8,6 +9,7 @@ const els = {
   identify: $<HTMLButtonElement>("identify"), trace: $<HTMLButtonElement>("trace"), preset: $<HTMLSelectElement>("preset"),
   status: $("status"), fonts: $("fonts"), hits: $("hits"), svg: $("svg"), svgview: $<HTMLImageElement>("svgview"),
   svginfo: $("svginfo"), download: $<HTMLAnchorElement>("download"), about: $("about"),
+  copy: $<HTMLButtonElement>("copy"), tracepics: $<HTMLButtonElement>("tracepics"),
 };
 
 interface Current { blob: Blob; filename: string; url: string }
@@ -147,6 +149,22 @@ async function engineInput(item: Current): Promise<{ blob: Blob; filename: strin
 }
 
 let svgUrl: string | undefined;
+let shownSvg = "";
+
+/** Show an SVG, whether traced from a picture or converted from a page element. */
+function showSvg(svg: string, info: string[], filename: string) {
+  shownSvg = svg;
+  if (svgUrl) URL.revokeObjectURL(svgUrl);
+  svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  els.svgview.src = svgUrl;
+  els.download.href = svgUrl;
+  els.download.download = filename;
+  const pictures = countPictures(svg);
+  els.tracepics.hidden = pictures === 0;
+  els.tracepics.textContent = pictures === 1 ? "Trace the picture inside" : `Trace the ${pictures} pictures inside`;
+  els.svginfo.textContent = info.filter(Boolean).join(" · ");
+  els.svg.hidden = false;
+}
 
 async function runTrace() {
   if (!current || busy) return;
@@ -155,14 +173,8 @@ async function runTrace() {
     say("Starting the engine (first time only)…");
     const input = await engineInput(current);
     const result = await convert(input.blob, input.filename, els.preset.value as Preset);
-    if (svgUrl) URL.revokeObjectURL(svgUrl);
-    svgUrl = URL.createObjectURL(new Blob([result.svg], { type: "image/svg+xml" }));
-    els.svgview.src = svgUrl;
-    els.download.href = svgUrl;
     const shapes = result.stats.shapes, anchors = result.stats.anchors;
-    els.svginfo.textContent = [shapes !== undefined ? `${shapes} shapes` : "", anchors !== undefined ? `${anchors} anchor points` : "", ...result.warnings]
-      .filter(Boolean).join(" · ");
-    els.svg.hidden = false;
+    showSvg(result.svg, [shapes !== undefined ? `${shapes} shapes` : "", anchors !== undefined ? `${anchors} anchor points` : "", ...result.warnings], "plate.svg");
     say("Done.");
   } catch (error) {
     say(`Could not trace the picture: ${(error as Error).message}`, true);
@@ -170,6 +182,44 @@ async function runTrace() {
     setBusy(false);
   }
 }
+
+/** Trace each pixel picture inside the shown SVG and put the vector result in its place. */
+async function runTracePictures() {
+  if (!shownSvg || busy) return;
+  setBusy(true);
+  try {
+    const doc = parseSvg(shownSvg);
+    const pictures = findPictures(doc);
+    const preset = els.preset.value as Preset;
+    const warnings: string[] = [];
+    for (const [index, picture] of pictures.entries()) {
+      say(`Tracing picture ${index + 1} of ${pictures.length}…`);
+      const input = await pictureBlob(picture.href);
+      const result = await convert(input.blob, input.filename, preset);
+      replacePicture(doc, picture, result.svg, `p${index + 1}-`);
+      warnings.push(...result.warnings);
+    }
+    showSvg(serialize(doc), [`${pictures.length} ${pictures.length === 1 ? "picture" : "pictures"} traced`, ...new Set(warnings)], els.download.download);
+    say("Done.");
+  } catch (error) {
+    say(`Could not trace the pictures: ${(error as Error).message}`, true);
+  } finally {
+    setBusy(false);
+  }
+}
+
+els.tracepics.addEventListener("click", () => void runTracePictures());
+els.copy.addEventListener("click", () => {
+  navigator.clipboard.writeText(shownSvg).then(() => say("SVG copied."), () => say("Could not copy the SVG.", true));
+});
+
+/** A page element converted by dom-to-svg arrives from the page. */
+chrome.runtime.onMessage.addListener((message: ElementSvgMessage) => {
+  if (message?.type !== "plate:element-svg") return;
+  els.fonts.hidden = true;
+  showSvg(message.svg, [`from <${message.tag}${message.id ? `#${message.id}` : ""}>`, `${Math.round(message.svg.length / 1024)} KB`], `plate-${message.tag}${message.id ? `-${message.id}` : ""}.svg`);
+  say("Converted the page element.");
+});
 
 /* --------------------------------- inputs --------------------------------- */
 

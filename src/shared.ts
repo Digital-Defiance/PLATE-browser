@@ -16,3 +16,11 @@ export interface RegionMessage {
   rect: { x: number; y: number; width: number; height: number };
   dpr: number;
 }
+
+/** A page element converted to SVG by dom-to-svg. */
+export interface ElementSvgMessage {
+  type: "plate:element-svg";
+  svg: string;
+  tag: string;
+  id: string;
+}

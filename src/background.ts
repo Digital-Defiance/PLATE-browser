@@ -11,6 +11,7 @@ const MENUS: Array<{ id: string; title: string; contexts: [`${chrome.contextMenu
   { id: "font-image", title: "PLATE: identify the font in this image", contexts: ["image"] },
   { id: "trace-region", title: "PLATE: trace part of this page to SVG…", contexts: ["page", "action"] },
   { id: "trace-image", title: "PLATE: trace this image to SVG", contexts: ["image"] },
+  { id: "element-page", title: "PLATE: convert a page element to SVG…", contexts: ["page", "frame", "selection", "link", "editable", "image", "action"] },
 ];
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -29,6 +30,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (tabId === undefined || tab?.windowId === undefined) return;
   // The panel must be opened straight from the click, before any await.
   void chrome.sidePanel.open({ tabId });
+  if (info.menuItemId === "element-page") { void startElementPicker(tabId); return; }
   const [kind, target] = String(info.menuItemId).split("-") as [Mode, string];
   if (target === "image" && info.srcUrl) void captureImage(tabId, tab.windowId, kind, info.srcUrl);
   else void startSelection(tabId, kind);
@@ -37,6 +39,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 async function startSelection(tabId: number, mode: Mode) {
   await chrome.scripting.executeScript({ target: { tabId }, files: ["select.js"] });
   await chrome.tabs.sendMessage(tabId, { type: "plate:select", mode });
+}
+
+/** The hover-and-click picker from dom-to-svg. A second click on the menu cancels it. */
+async function startElementPicker(tabId: number) {
+  await chrome.scripting.executeScript({ target: { tabId }, files: ["element.js"] });
 }
 
 chrome.runtime.onMessage.addListener((message: RegionMessage, sender) => {
@@ -121,5 +128,5 @@ async function publish(pending: Pending) {
 
 // Lets the browser test call the capture code, which no real menu click can reach in automation.
 if (chrome.runtime.getManifest().version_name === "test") {
-  Object.assign(globalThis, { plateTest: { captureImage, startSelection } });
+  Object.assign(globalThis, { plateTest: { captureImage, startSelection, startElementPicker } });
 }

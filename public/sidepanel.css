@@ -20,3 +20,4 @@ select { font: inherit; }
 #hits li { margin: 4px 0; }
 #hits .score { color: color-mix(in srgb, currentColor 60%, transparent); font-size: 12px; margin-left: 6px; }
 #hits a { color: var(--accent); font-size: 12px; margin-left: 6px; }
+[hidden] { display: none !important; }

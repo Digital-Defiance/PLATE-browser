@@ -12,6 +12,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # The lockfile may name GitHub over ssh; CI has no key, so use https.
+      - run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
       - run: npm ci
       - run: npm run typecheck
       - run: npm test

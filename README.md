@@ -6,6 +6,9 @@ A browser extension from [Digital Defiance](https://digitaldefiance.org) built o
 - **Identify the font** in any picture or part of a web page, by showing the closest matching typefaces
   (with a link to the free Google Font when there is one).
 - **Trace a picture to layered SVG** with the PLATE engine, ready to open in Illustrator or Inkscape.
+- **Convert a page element to SVG** (text stays text, boxes become shapes) using
+  [dom-to-svg](https://github.com/Digital-Defiance/dom-to-svg), then optionally **trace the pictures inside it**
+  into vector shapes with PLATE.
 
 Nothing is uploaded. The font model, its index of known fonts and the PLATE engine (Python, run through
 [Pyodide](https://pyodide.org)) are all packed inside the extension, so it also works offline.
@@ -18,6 +21,8 @@ Nothing is uploaded. The font model, its index of known fonts and the PLATE engi
 - **Right-click a picture** on a page and choose *PLATE: identify the font in this image* or
   *PLATE: trace this image to SVG*.
 - **Right-click the page** (or the toolbar button) and choose an *area* command, then drag a box over the lettering.
+- **Right-click the page** and choose *PLATE: convert a page element to SVG…*, then hover and click the element
+  (arrow keys move to the parent or child, Esc cancels). If it contains pictures, press *Trace the pictures inside*.
 - Or open the side panel and drop, paste or choose a file.
 
 ## Permissions
@@ -43,6 +48,8 @@ page ──(right-click or drag a box)──► background.ts ──► captures
                                                    └──► engine/worker.ts     PLATE engine in Pyodide
 ```
 
+- `src/page/element.ts` reuses dom-to-svg's hover-and-click picker and converter and sends the SVG to the side panel.
+  dom-to-svg is a normal dependency (see `package.json`). Tracing the pictures inside an element is in `src/svg-pictures.ts`.
 - `src/fontid/prep.ts` is copied unchanged from PLATE's `web/src/fontid-prep.ts`. The model was trained on exactly
   that image preparation, so keep the two in step.
 - Manifest V3 forbids running code fetched at runtime, so nothing is loaded from a CDN. `npm run assets` gathers
@@ -71,6 +78,7 @@ npm run typecheck
 npm test                # unit tests
 npm run test:browser    # loads dist/ in a real Chromium, identifies fonts and traces an image
 node test/browser/capture.mjs   # picking a picture and dragging a box on a page
+node test/browser/element.mjs   # converting a page element, then tracing the picture inside it
 ```
 
 The browser tests need a Chromium that can load extensions. Set `CHROMIUM_PATH` if it is not found.
