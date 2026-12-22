@@ -1,0 +1,27 @@
+{
+  "name": "plate-browser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PLATE as a browser extension: identify fonts in any image and turn images into layered SVG, entirely on the device.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "assets": "tsx scripts/fetch-assets.ts",
+    "build": "tsx build.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "test:browser": "node test/browser/run.mjs",
+    "package": "tsx build.ts && cd dist && zip -qr ../plate-browser.zip ."
+  },
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.1.40",
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
+    "playwright": "1.61.1",
+    "tsx": "4.23.15",
+    "typescript": "5.6.3"
+  }
+}
