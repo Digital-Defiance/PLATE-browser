@@ -14,7 +14,7 @@
     "package": "tsx build.ts && cd dist && zip -qr ../plate-browser.zip ."
   },
   "dependencies": {
-    "dom-to-svg": "git+https://github.com/Digital-Defiance/dom-to-svg.git#claude/project-thread-4r754o",
+    "dom-to-svg": "github:Digital-Defiance/dom-to-svg#main",
     "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
