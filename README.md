@@ -105,3 +105,5 @@ MIT, see [LICENSE](LICENSE). Pyodide, ONNX Runtime and the Python packages keep 
 ## Where to get a matched font
 
 A match links to the family's page on Google Fonts. Index entries marked `"source": "adobe"` link to Adobe Fonts (`fonts.adobe.com/fonts/<slug>`) once an index that includes Adobe styles is bundled. The links are plain links, with no tracking.
+
+See [PRIVACY.md](PRIVACY.md) for what the extension reads and why.
